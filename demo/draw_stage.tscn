@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://addons/godot-xr-development-kit/staging/base_stages/gxdk_stage_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://demo/draw_stage.gd" id="2_stage"]
+[ext_resource type="PackedScene" path="res://addons/godot-xr-development-kit/prefabs/gxdk_character_body_3d.tscn" id="3_player"]
+[ext_resource type="Script" path="res://addons/godot-xr-development-kit/player/movement_providers/gxdk_direct_movement.gd" id="4_move"]
+[ext_resource type="Script" path="res://addons/godot-xr-development-kit/hands/gxdk_hand_attachment.gd" id="5_attach"]
+[ext_resource type="Script" path="res://addons/xr_shape_draw/scripts/xr_shape_drawer.gd" id="6_drawer"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(20, 0.2, 20)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.35, 0.38, 0.42, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(20, 0.2, 20)
+
+[node name="DrawStage" instance=ExtResource("1_base")]
+script = ExtResource("2_stage")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="GXDKCharacterBody3D" parent="." instance=ExtResource("3_player")]
+
+[node name="GXDKDirectMovement" type="Node3D" parent="GXDKCharacterBody3D/XROrigin3D/LeftCollisionHand"]
+script = ExtResource("4_move")
+movement_action = "move"
+forward_movement_speed = 2.5
+
+[node name="IndexTipAttachment" type="Node3D" parent="GXDKCharacterBody3D/XROrigin3D/LeftCollisionHand"]
+script = ExtResource("5_attach")
+bone_name = "LeftIndexTip"
+
+[node name="XRShapeDrawer" type="Node3D" parent="GXDKCharacterBody3D/XROrigin3D/LeftCollisionHand/IndexTipAttachment"]
+script = ExtResource("6_drawer")
+debug_view = true
+
+[node name="GXDKDirectMovement" type="Node3D" parent="GXDKCharacterBody3D/XROrigin3D/RightCollisionHand"]
+script = ExtResource("4_move")
+movement_action = "move"
+forward_movement_speed = 2.5
+
+[node name="IndexTipAttachment" type="Node3D" parent="GXDKCharacterBody3D/XROrigin3D/RightCollisionHand"]
+script = ExtResource("5_attach")
+bone_name = "RightIndexTip"
+
+[node name="XRShapeDrawer" type="Node3D" parent="GXDKCharacterBody3D/XROrigin3D/RightCollisionHand/IndexTipAttachment"]
+script = ExtResource("6_drawer")
+debug_view = true
+
+[node name="ResultLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -2)
+billboard = 1
+pixel_size = 0.003
+text = "Draw a shape"
+font_size = 48
+outline_size = 12
